@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CERU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.30.0/dist/tabler-icons.min.css">
+<style>
+  :root{
+    --bg:#141518;
+    --surface:#1a1c21;
+    --surface-raised:#1f2228;
+    --surface-hover:#252830;
+    --border:#2c2f38;
+    --border-light:#383c48;
+    --text:#d4d8e2;
+    --text-dim:#7a8099;
+    --text-muted:#454a5c;
+    --host:#c8aa6e;
+    --host-dim:#c8aa6e18;
+    --cohost:#7eb8d4;
+    --cohost-dim:#7eb8d418;
+    --attendee:#8fa89c;
+    --attendee-dim:#8fa89c18;
+    --danger:#c45858;
+    --danger-dim:#c4585818;
+    --warning:#c8aa6e;
+    --accent:#c8aa6e;
+    --r:6px;
+    --r-sm:4px;
+    --r-pill:999px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    font-size:14px;
+    background-image:
+      linear-gradient(rgba(200,170,110,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,170,110,0.015) 1px, transparent 1px);
+    background-size:40px 40px;
+  }
+  .wrap{max-width:1300px;margin:0 auto;padding:32px 24px 100px;}
+
+  .layout{display:grid;grid-template-columns:1fr 290px;gap:20px;align-items:start;}
+  @media(max-width:900px){.layout{grid-template-columns:1fr;}}
+  .main-col{min-width:0;}
+
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:32px;gap:16px;flex-wrap:wrap;
+    padding-bottom:20px;
+    border-bottom:1px solid var(--border);
+    position:relative;
+  }
+  header::after{
+    content:'';position:absolute;bottom:-1px;left:0;width:120px;height:1px;
+    background:var(--accent);
+  }
+  .title-block{display:flex;align-items:center;gap:14px;}
+  .logo{
+    width:42px;height:42px;border-radius:var(--r);
+    border:none;
+    background:transparent;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;flex-shrink:0;
+  }
+  .logo img{width:100%;height:100%;object-fit:cover;border-radius:var(--r);}
+  .logo-fallback{font-size:18px;color:var(--accent);}
+  .title-block h1{
+    font-family:'Rajdhani',sans-serif;
+    font-size:1.5rem;font-weight:700;
+    letter-spacing:0.12em;text-transform:uppercase;
+    color:var(--text);
+  }
+  .title-block .sub{
+    font-family:'Share Tech Mono',monospace;
+    font-size:0.65rem;color:var(--text-muted);
+    letter-spacing:0.15em;text-transform:uppercase;
+    margin-top:1px;display:flex;align-items:center;gap:6px;
+  }
+
+  .header-right{display:flex;align-items:center;gap:10px;}
+
+  .search-wrap{position:relative;display:flex;align-items:center;}
+  .search-wrap i{position:absolute;left:10px;color:var(--text-dim);font-size:14px;pointer-events:none;}
+  #globalSearch{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--r);color:var(--text);
+    font-family:'Share Tech Mono',monospace;font-size:12px;
+    padding:8px 10px 8px 32px;width:200px;
+    transition:border-color .15s,width .2s;letter-spacing:0.05em;
+  }
+  #globalSearch:focus{outline:none;border-color:var(--accent);width:240px;}
+  #globalSearch::placeholder{color:var(--text-muted);}
+
+  .search-results{
+    position:absolute;top:calc(100% + 6px);left:0;right:0;
+    background:var(--surface-raised);border:1px solid var(--border-light);
+    border-radius:var(--r);z-index:100;overflow:hidden;
+    display:none;min-width:280px;
+    box-shadow:0 8px 32px #0009;
+  }
+  .search-results.show{display:block;}
+  .sr-item{
+    padding:8px 12px;cursor:pointer;
+    display:flex;align-items:center;gap:10px;
+    transition:background .1s;border-bottom:1px solid var(--border);
+  }
+  .sr-item:last-child{border-bottom:none;}
+  .sr-item:hover,.sr-item.active{background:var(--surface-hover);}
+  .sr-item .sr-avatar{
+    width:26px;height:26px;border-radius:var(--r-sm);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Rajdhani',sans-serif;font-weight:700;font-size:0.7rem;flex-shrink:0;
+  }
+  .sr-item .sr-info{flex:1;min-width:0;}
+  .sr-item .sr-name{font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sr-item .sr-meta{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+  .sr-item .sr-badge{
+    font-size:10px;padding:2px 7px;border-radius:2px;
+    font-family:'Share Tech Mono',monospace;letter-spacing:0.05em;flex-shrink:0;
+  }
+  .sr-item .sr-badge.host{background:var(--host-dim);color:var(--host);}
+  .sr-item .sr-badge.cohost{background:var(--cohost-dim);color:var(--cohost);}
+  .sr-item .sr-badge.attendee{background:var(--attendee-dim);color:var(--attendee);}
+  .sr-empty{padding:12px;text-align:center;color:var(--text-muted);font-size:12px;}
+
+  button.primary{
+    font-family:'Rajdhani',sans-serif;font-weight:600;font-size:13px;letter-spacing:0.1em;
+    text-transform:uppercase;background:transparent;color:var(--accent);
+    border:1px solid var(--accent);padding:8px 16px;border-radius:var(--r);
+    cursor:pointer;display:flex;align-items:center;gap:6px;
+    transition:background .15s,color .15s;white-space:nowrap;
+  }
+  button.primary:hover{background:var(--accent);color:#141518;}
+
+  .event-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--r);margin-bottom:14px;overflow:hidden;
+    transition:border-color .2s;
+    position:relative;
+  }
+  .event-card::before{
+    content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+    background:var(--accent);opacity:0.5;
+  }
+  .event-card:hover{border-color:var(--border-light);}
+  .event-card:hover::before{opacity:1;}
+
+  .event-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:13px 16px 13px 18px;
+    border-bottom:1px solid var(--border);gap:12px;
+  }
+  .event-head-left{display:flex;align-items:center;gap:12px;min-width:0;}
+  .event-icon{
+    width:32px;height:32px;border-radius:var(--r-sm);
+    background:var(--surface-raised);border:1px solid var(--border-light);
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;color:var(--accent);flex-shrink:0;
+  }
+  .event-name{
+    font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;
+    letter-spacing:0.08em;text-transform:uppercase;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .event-meta{
+    font-family:'Share Tech Mono',monospace;font-size:0.65rem;
+    color:var(--text-dim);margin-top:2px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .meta-sep{color:var(--text-muted);}
+
+  .event-head-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+  .count-pills{display:flex;gap:4px;}
+  .count-pill{
+    font-family:'Share Tech Mono',monospace;font-size:10px;
+    padding:2px 7px;border-radius:2px;
+    display:flex;align-items:center;gap:3px;
+    border:1px solid;
+  }
+  .count-pill.h{background:var(--host-dim);color:var(--host);border-color:var(--host-dim);}
+  .count-pill.c{background:var(--cohost-dim);color:var(--cohost);border-color:var(--cohost-dim);}
+  .count-pill.a{background:var(--attendee-dim);color:var(--attendee);border-color:var(--attendee-dim);}
+
+  .icon-btn{
+    width:28px;height:28px;border-radius:var(--r-sm);
+    background:transparent;border:1px solid var(--border);
+    color:var(--text-dim);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;transition:all .12s;
+  }
+  .icon-btn:hover{border-color:var(--danger);color:var(--danger);background:var(--danger-dim);}
+
+  .roles-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+  }
+  @media(max-width:680px){.roles-grid{grid-template-columns:1fr;}}
+  .role-col{padding:13px 16px;position:relative;}
+  .role-col:not(:last-child){border-right:1px solid var(--border);}
+  @media(max-width:680px){.role-col:not(:last-child){border-right:none;border-bottom:1px solid var(--border);}}
+
+  .role-label{
+    font-family:'Share Tech Mono',monospace;font-size:0.62rem;
+    text-transform:uppercase;letter-spacing:0.14em;
+    margin-bottom:9px;display:flex;align-items:center;gap:6px;
+  }
+  .role-col.host .role-label{color:var(--host);}
+  .role-col.cohost .role-label{color:var(--cohost);}
+  .role-col.attendee .role-label{color:var(--attendee);}
+  .role-label .cnt{
+    background:var(--surface-raised);border-radius:2px;
+    padding:1px 5px;font-size:0.6rem;color:var(--text-muted);
+  }
+
+  .person-list{display:flex;flex-direction:column;gap:4px;margin-bottom:7px;}
+
+  .person-pill{
+    display:flex;align-items:center;gap:7px;
+    background:var(--surface-raised);border:1px solid var(--border);
+    border-radius:var(--r-sm);padding:5px 8px 5px 5px;
+    transition:border-color .12s;
+  }
+  .person-pill:hover{border-color:var(--border-light);}
+  .avatar{
+    width:22px;height:22px;border-radius:var(--r-sm);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Rajdhani',sans-serif;font-weight:700;
+    font-size:0.65rem;flex-shrink:0;
+  }
+  .role-col.host .avatar{background:var(--host-dim);color:var(--host);border:1px solid var(--host-dim);}
+  .role-col.cohost .avatar{background:var(--cohost-dim);color:var(--cohost);border:1px solid var(--cohost-dim);}
+  .role-col.attendee .avatar{background:var(--attendee-dim);color:var(--attendee);border:1px solid var(--attendee-dim);}
+  .person-name{font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;}
+  .person-id{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text-muted);white-space:nowrap;}
+  .remove-x{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;padding:0 1px;flex-shrink:0;transition:color .1s;}
+  .remove-x:hover{color:var(--danger);}
+
+  .add-row{
+    display:flex;align-items:center;gap:6px;
+    background:transparent;border:1px dashed var(--border);
+    border-radius:var(--r-sm);
+    padding:5px 10px 5px 7px;
+    cursor:pointer;color:var(--text-muted);
+    font-family:'Share Tech Mono',monospace;font-size:11px;
+    letter-spacing:0.05em;
+    transition:all .15s;width:100%;text-align:left;
+  }
+  .add-row:hover{border-color:var(--accent);color:var(--accent);}
+
+  .empty-state{
+    text-align:center;padding:56px 24px;
+    border:1px dashed var(--border);border-radius:var(--r);
+    color:var(--text-dim);
+  }
+  .empty-state .empty-icon{font-size:32px;color:var(--text-muted);margin-bottom:12px;}
+  .empty-state h3{
+    font-family:'Rajdhani',sans-serif;font-size:1.1rem;letter-spacing:0.1em;
+    text-transform:uppercase;margin-bottom:6px;color:var(--text);
+  }
+  .empty-state p{font-size:12px;font-family:'Share Tech Mono',monospace;color:var(--text-muted);}
+
+  .leaderboard{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--r);padding:16px;
+    position:sticky;top:32px;
+    position:relative;
+  }
+  .leaderboard::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:var(--accent);opacity:0.6;border-radius:var(--r) var(--r) 0 0;
+  }
+  @media(max-width:900px){.leaderboard{position:static;}}
+  .lb-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+  .lb-title{
+    font-family:'Rajdhani',sans-serif;font-weight:700;font-size:0.95rem;
+    letter-spacing:0.12em;text-transform:uppercase;
+    display:flex;align-items:center;gap:7px;color:var(--accent);
+  }
+  .lb-sub{
+    font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--text-muted);
+    text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;
+  }
+  .lb-tabs{display:flex;gap:3px;margin-bottom:12px;background:var(--bg);border-radius:var(--r-sm);padding:3px;}
+  .lb-tab{
+    flex:1;text-align:center;padding:5px 0;border-radius:3px;cursor:pointer;
+    font-family:'Share Tech Mono',monospace;font-size:0.6rem;text-transform:uppercase;letter-spacing:0.07em;
+    color:var(--text-muted);transition:all .12s;border:none;background:transparent;
+  }
+  .lb-tab.active{background:var(--surface-raised);color:var(--accent);}
+  .lb-list{display:flex;flex-direction:column;gap:2px;}
+  .lb-row{
+    display:flex;align-items:center;gap:9px;
+    padding:7px 6px;border-radius:var(--r-sm);
+    transition:background .12s;border-left:2px solid transparent;
+  }
+  .lb-row:hover{background:var(--surface-raised);}
+  .lb-row:nth-child(1){border-left-color:#c8aa6e;}
+  .lb-row:nth-child(2){border-left-color:#9ea8b8;}
+  .lb-row:nth-child(3){border-left-color:#a07040;}
+  .lb-rank{
+    font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--text-muted);
+    width:14px;flex-shrink:0;text-align:center;
+  }
+  .lb-row:nth-child(1) .lb-rank{color:#c8aa6e;}
+  .lb-row:nth-child(2) .lb-rank{color:#9ea8b8;}
+  .lb-row:nth-child(3) .lb-rank{color:#a07040;}
+  .lb-avatar{
+    width:24px;height:24px;border-radius:var(--r-sm);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Rajdhani',sans-serif;font-weight:700;font-size:0.65rem;
+    background:var(--surface-raised);color:var(--text-dim);border:1px solid var(--border-light);
+  }
+  .lb-info{flex:1;min-width:0;}
+  .lb-name{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .lb-breakdown{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text-muted);display:flex;gap:5px;}
+  .lb-breakdown span.h{color:var(--host);}
+  .lb-breakdown span.c{color:var(--cohost);}
+  .lb-breakdown span.a{color:var(--attendee);}
+  .lb-score{
+    font-family:'Share Tech Mono',monospace;font-weight:600;font-size:13px;
+    color:var(--accent);flex-shrink:0;
+  }
+  .lb-empty{
+    text-align:center;padding:24px 10px;color:var(--text-muted);font-size:11px;
+    font-family:'Share Tech Mono',monospace;
+  }
+  .lb-empty i{font-size:20px;display:block;margin-bottom:8px;}
+
+  .overlay{
+    position:fixed;inset:0;background:#0a0b0e99;
+    display:flex;align-items:center;justify-content:center;
+    z-index:200;backdrop-filter:blur(3px);
+    opacity:0;pointer-events:none;transition:opacity .18s;
+  }
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .modal{
+    background:var(--surface);border:1px solid var(--border-light);
+    border-radius:var(--r);padding:22px;
+    width:100%;max-width:400px;
+    transform:translateY(8px) scale(.98);
+    transition:transform .18s;
+    position:relative;
+  }
+  .modal::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:var(--accent);opacity:0.6;border-radius:var(--r) var(--r) 0 0;
+  }
+  .overlay.show .modal{transform:translateY(0) scale(1);}
+  .modal h3{
+    font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;
+    letter-spacing:0.1em;text-transform:uppercase;
+    margin-bottom:18px;display:flex;align-items:center;gap:8px;
+  }
+  .role-dot{width:8px;height:8px;border-radius:1px;flex-shrink:0;}
+
+  .field{margin-bottom:12px;}
+  .field label{
+    display:block;font-family:'Share Tech Mono',monospace;
+    font-size:0.62rem;text-transform:uppercase;letter-spacing:0.1em;
+    color:var(--text-dim);margin-bottom:5px;
+  }
+  .field-inner{position:relative;}
+  .field input{
+    width:100%;background:var(--bg);
+    border:1px solid var(--border);border-radius:var(--r-sm);
+    padding:8px 11px;color:var(--text);
+    font-family:'Inter',sans-serif;font-size:13px;
+    transition:border-color .15s;
+  }
+  .field input:focus{outline:none;border-color:var(--accent);}
+  .field input::placeholder{color:var(--text-muted);}
+  .field.mono input{font-family:'Share Tech Mono',monospace;font-size:12px;}
+  .field-hint{font-size:10.5px;color:var(--text-muted);margin-top:4px;line-height:1.4;font-family:'Share Tech Mono',monospace;}
+
+  .autocomplete-drop{
+    position:absolute;top:calc(100% + 4px);left:0;right:0;
+    background:var(--surface-raised);border:1px solid var(--border-light);
+    border-radius:var(--r-sm);z-index:300;overflow:hidden;
+    box-shadow:0 8px 24px #0009;display:none;
+  }
+  .autocomplete-drop.show{display:block;}
+  .ac-item{
+    padding:7px 11px;cursor:pointer;
+    display:flex;align-items:center;gap:9px;
+    border-bottom:1px solid var(--border);transition:background .1s;
+  }
+  .ac-item:last-child{border-bottom:none;}
+  .ac-item:hover,.ac-item.active{background:var(--surface-hover);}
+  .ac-avatar{
+    width:22px;height:22px;border-radius:var(--r-sm);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Rajdhani',sans-serif;font-weight:700;font-size:0.65rem;flex-shrink:0;
+  }
+  .ac-info{flex:1;min-width:0;}
+  .ac-name{font-size:13px;font-weight:500;}
+  .ac-sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+  .ac-role{font-size:10px;padding:2px 6px;border-radius:2px;font-family:'Share Tech Mono',monospace;flex-shrink:0;}
+  .ac-role.host{background:var(--host-dim);color:var(--host);}
+  .ac-role.cohost{background:var(--cohost-dim);color:var(--cohost);}
+  .ac-role.attendee{background:var(--attendee-dim);color:var(--attendee);}
+
+  .modal-actions{display:flex;gap:8px;margin-top:16px;}
+  .btn-secondary{
+    flex:1;background:transparent;border:1px solid var(--border);
+    color:var(--text-dim);border-radius:var(--r-sm);padding:8px;cursor:pointer;
+    font-family:'Rajdhani',sans-serif;font-weight:600;font-size:12px;
+    letter-spacing:0.08em;text-transform:uppercase;
+    transition:all .12s;
+  }
+  .btn-secondary:hover{color:var(--text);border-color:var(--border-light);}
+  .btn-confirm{
+    flex:1.4;border:none;border-radius:var(--r-sm);padding:8px;cursor:pointer;
+    font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;
+    letter-spacing:0.1em;text-transform:uppercase;
+  }
+
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);
+    background:var(--surface-raised);border:1px solid var(--border-light);
+    padding:9px 15px;border-radius:var(--r);font-size:12px;
+    font-family:'Share Tech Mono',monospace;letter-spacing:0.04em;
+    opacity:0;transition:all .22s;pointer-events:none;z-index:500;
+    display:flex;align-items:center;gap:7px;white-space:nowrap;
+    border-left:2px solid var(--accent);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.err{border-left-color:var(--danger);color:var(--danger);}
+
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <div class="logo" id="logoWrap">
+  <img
+    src="https://cdn.discordapp.com/attachments/1193617535904530505/1519711577492946994/ceru.png?ex=6a3e8d32&is=6a3d3bb2&hm=b44ac0e18e5a11a995f143a051ce48feee41a9505ed4c095d161849dadd1df3a&"
+    alt="CERU Logo"
+    onerror="this.parentElement.innerHTML='<i class=&quot;ti ti-shield-bolt logo-fallback&quot;></i>'"
+  >
+</div>
+      <div>
+        <h1>CERU Events</h1>
+        <div class="sub">
+          <span id="statusText">operational</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="search-wrap" id="searchWrap">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" id="globalSearch" placeholder="Search personnel..." autocomplete="off" aria-label="Search people by name or ID">
+        <div class="search-results" id="searchResults" role="listbox"></div>
+      </div>
+      <button class="primary" id="newEventBtn"><i class="ti ti-plus" aria-hidden="true"></i> New event</button>
+    </div>
+  </header>
+  <div class="layout">
+    <div class="main-col">
+      <div id="eventsContainer"></div>
+    </div>
+    <aside class="leaderboard">
+      <div class="lb-head">
+        <div class="lb-title"><i class="ti ti-medal" aria-hidden="true"></i> Standings</div>
+      </div>
+      <div class="lb-sub">Cumulative activity — all operations</div>
+      <div class="lb-tabs" id="lbTabs">
+        <button class="lb-tab active" data-metric="total">Total</button>
+        <button class="lb-tab" data-metric="events">Events</button>
+        <button class="lb-tab" data-metric="hosting">Hosting</button>
+      </div>
+      <div class="lb-list" id="lbList"></div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text-muted);line-height:1.8;letter-spacing:0.05em">
+        H = host (3pt) &nbsp;·&nbsp; C = co-host (2pt) &nbsp;·&nbsp; A = attendee (1pt)
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const BIN_ID='6a3d2bacda38895dfefd5e8e';
+const API_KEY='$2a$10$9dKNzVl1cUjZzcndX/LDp.kK8zdWOWnDTklDrWJTGZ0vGN7Jjdy6K';
+const BASE=`https://api.jsonbin.io/v3/b/${BIN_ID}`;
+let state={events:[]};
+
+const g=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials=n=>n?n.trim().slice(0,2).toUpperCase():'??';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const todayStr=()=>{
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+
+function showToast(msg,isErr){
+  const t=g('toast');
+  t.innerHTML=(isErr?'<i class="ti ti-alert-circle"></i>':'<i class="ti ti-check"></i>')+esc(msg);
+  t.className='toast show'+(isErr?' err':'');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function allPeople(){
+  const out=[];
+  for(const ev of state.events){
+    for(const role of['host','cohost','attendee']){
+      for(const p of(ev[role]||[])){
+        out.push({...p,role,eventName:ev.name,eventId:ev.id});
+      }
+    }
+  }
+  return out;
+}
+
+function fuzzyScore(str,q){
+  str=str.toLowerCase();q=q.toLowerCase();
+  if(str===q)return 100;
+  if(str.startsWith(q))return 80;
+  if(str.includes(q))return 60;
+  let si=0,qi=0,score=0;
+  while(si<str.length&&qi<q.length){if(str[si]===q[qi]){score+=1;qi++;}si++;}
+  return qi===q.length?score:0;
+}
+
+function searchPeople(q){
+  if(!q||q.length<1)return[];
+  const people=allPeople();
+  const results=[];
+  for(const p of people){
+    const ns=fuzzyScore(p.username||'',q);
+    const is=p.discordId?fuzzyScore(p.discordId,q):0;
+    const best=Math.max(ns,is);
+    if(best>0)results.push({...p,_score:best});
+  }
+  results.sort((a,b)=>b._score-a._score);
+  const seen=new Set();
+  return results.filter(r=>{
+    const k=r.id+r.eventId;
+    if(seen.has(k))return false;
+    seen.add(k);return true;
+  }).slice(0,8);
+}
+
+const searchInput=g('globalSearch');
+const searchResults=g('searchResults');
+let searchActive=-1;
+
+function renderSearchResults(q){
+  const results=searchPeople(q);
+  if(!results.length){
+    searchResults.innerHTML=`<div class="sr-empty">No results for "${esc(q)}"</div>`;
+    searchResults.classList.add('show');return;
+  }
+  const roleColors={host:'var(--host)',cohost:'var(--cohost)',attendee:'var(--attendee)'};
+  searchResults.innerHTML=results.map((r,i)=>`
+    <div class="sr-item" role="option" data-idx="${i}" data-evid="${r.eventId}">
+      <div class="sr-avatar" style="background:${roleColors[r.role]}18;color:${roleColors[r.role]}">${esc(initials(r.username))}</div>
+      <div class="sr-info">
+        <div class="sr-name">${esc(r.username||'Unknown')}</div>
+        <div class="sr-meta">${r.discordId?esc(r.discordId):'no ID'} · ${esc(r.eventName)}</div>
+      </div>
+      <span class="sr-badge ${r.role}">${r.role}</span>
+    </div>
+  `).join('');
+  searchResults.classList.add('show');
+  searchActive=-1;
+}
+
+searchInput.addEventListener('input',()=>{
+  const q=searchInput.value.trim();
+  if(!q){searchResults.classList.remove('show');return;}
+  renderSearchResults(q);
+});
+searchInput.addEventListener('keydown',e=>{
+  const items=[...searchResults.querySelectorAll('.sr-item')];
+  if(e.key==='ArrowDown'){e.preventDefault();searchActive=Math.min(searchActive+1,items.length-1);items.forEach((it,i)=>it.classList.toggle('active',i===searchActive));}
+  else if(e.key==='ArrowUp'){e.preventDefault();searchActive=Math.max(searchActive-1,0);items.forEach((it,i)=>it.classList.toggle('active',i===searchActive));}
+  else if(e.key==='Escape'){searchResults.classList.remove('show');searchInput.value='';}
+});
+searchResults.addEventListener('click',e=>{
+  const item=e.target.closest('.sr-item');
+  if(!item)return;
+  const evId=item.dataset.evid;
+  searchResults.classList.remove('show');
+  searchInput.value='';
+  document.querySelector(`[data-evid="${evId}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});
+});
+document.addEventListener('click',e=>{
+  if(!g('searchWrap').contains(e.target))searchResults.classList.remove('show');
+});
+
+async function loadEvents(){
+  g('statusText').textContent='syncing...';
+  try{
+    const r=await fetch(`${BASE}/latest`,{headers:{'X-Master-Key':API_KEY}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    const rec=d.record;
+    state.events=Array.isArray(rec)?rec:Array.isArray(rec?.events)?rec.events:[];
+    g('statusText').textContent='operational';render();
+  }catch(e){
+    console.error(e);
+    g('statusText').textContent='offline';
+    showToast("Could not reach database — check connection.",true);render();
+  }
+}
+
+async function saveEvents(){
+  g('statusText').textContent='saving...';
+  try{
+    const r=await fetch(BASE,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},body:JSON.stringify({events:state.events})});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    g('statusText').textContent='operational';
+  }catch(e){
+    console.error(e);
+    g('statusText').textContent='save failed';
+    showToast("Could not save — try again.",true);
+  }
+}
+
+function persist(){render();saveEvents();}
+
+function closeModal(){g('overlay').classList.remove('show');g('modalBox').innerHTML='';}
+function openModal(html,cb){
+  g('modalBox').innerHTML=html;
+  g('overlay').classList.add('show');
+  if(cb)cb();
+  setTimeout(()=>{const f=g('modalBox').querySelector('input');if(f)f.focus();},60);
+}
+g('overlay').addEventListener('click',e=>{if(e.target===g('overlay'))closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function openNewEventModal(){
+  openModal(`
+    <h3><i class="ti ti-calendar-plus" style="color:var(--accent)" aria-hidden="true"></i> New Operation</h3>
+    <div class="field">
+      <label for="evName">Event name</label>
+      <input id="evName" type="text" placeholder="e.g. Friday Game Night">
+    </div>
+    <div class="field">
+      <label for="evDate">Date</label>
+      <input id="evDate" type="text" value="${todayStr()}" placeholder="e.g. 2026-06-27">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelBtn">Cancel</button>
+      <button class="btn-confirm" id="confirmBtn" style="background:var(--accent);color:#141518">Create</button>
+    </div>
+  `,()=>{
+    g('cancelBtn').onclick=closeModal;
+    g('confirmBtn').onclick=()=>{
+      const name=g('evName').value.trim();
+      if(!name){showToast('Give the event a name.',true);return;}
+      state.events.unshift({id:uid(),name,date:g('evDate').value.trim(),createdAt:new Date().toISOString(),host:[],cohost:[],attendee:[]});
+      closeModal();persist();
+    };
+    g('evName').addEventListener('keydown',e=>{if(e.key==='Enter')g('confirmBtn').click();});
+  });
+}
+
+const roleCfg={
+  host:{label:'Host',color:'var(--host)'},
+  cohost:{label:'Co-Host',color:'var(--cohost)'},
+  attendee:{label:'Attendee',color:'var(--attendee)'}
+};
+
+function openAddPersonModal(eventId,role){
+  const cfg=roleCfg[role];
+  const existingPeople=allPeople();
+  openModal(`
+    <h3><span class="role-dot" style="background:${cfg.color}"></span>Add ${cfg.label}</h3>
+    <div class="field">
+      <label for="pName">Discord username</label>
+      <div class="field-inner">
+        <input id="pName" type="text" placeholder="e.g. nova.exe" autocomplete="off">
+        <div class="autocomplete-drop" id="acDrop"></div>
+      </div>
+    </div>
+    <div class="field mono">
+      <label for="pId">Discord ID</label>
+      <input id="pId" type="text" placeholder="e.g. 482910374659028992">
+      <div class="field-hint">· Right-click user in Discord with Dev Mode on → Copy User ID</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelBtn">Cancel</button>
+      <button class="btn-confirm" id="confirmBtn" style="background:${cfg.color};color:#141518">Confirm</button>
+    </div>
+  `,()=>{
+    g('cancelBtn').onclick=closeModal;
+    const pName=g('pName');
+    const pId=g('pId');
+    const drop=g('acDrop');
+    let acIdx=-1;
+    function selectAcItem(p){pName.value=p.username||'';pId.value=p.discordId||'';drop.classList.remove('show');acIdx=-1;}
+    pName.addEventListener('input',()=>{
+      const q=pName.value.trim();
+      if(!q){drop.classList.remove('show');return;}
+      const matches=existingPeople.filter(p=>{
+        const n=(p.username||'').toLowerCase();
+        return n.includes(q.toLowerCase())&&n!==q.toLowerCase();
+      }).slice(0,6);
+      if(!matches.length){drop.classList.remove('show');return;}
+      const roleColors={host:'var(--host)',cohost:'var(--cohost)',attendee:'var(--attendee)'};
+      drop.innerHTML=matches.map((p,i)=>`
+        <div class="ac-item" data-idx="${i}">
+          <div class="ac-avatar" style="background:${roleColors[p.role]}22;color:${roleColors[p.role]}">${esc(initials(p.username))}</div>
+          <div class="ac-info">
+            <div class="ac-name">${esc(p.username)}</div>
+            <div class="ac-sub">${p.discordId?esc(p.discordId):'no ID'}</div>
+          </div>
+          <span class="ac-role ${p.role}">${p.role}</span>
+        </div>
+      `).join('');
+      drop._matches=matches;drop.classList.add('show');acIdx=-1;
+    });
+    pName.addEventListener('keydown',e=>{
+      const items=[...drop.querySelectorAll('.ac-item')];
+      if(!items.length)return;
+      if(e.key==='ArrowDown'){e.preventDefault();acIdx=Math.min(acIdx+1,items.length-1);items.forEach((it,i)=>it.classList.toggle('active',i===acIdx));}
+      else if(e.key==='ArrowUp'){e.preventDefault();acIdx=Math.max(acIdx-1,0);items.forEach((it,i)=>it.classList.toggle('active',i===acIdx));}
+      else if(e.key==='Enter'&&acIdx>=0){e.preventDefault();selectAcItem(drop._matches[acIdx]);}
+      else if(e.key==='Escape'){drop.classList.remove('show');}
+    });
+    drop.addEventListener('click',e=>{
+      const item=e.target.closest('.ac-item');
+      if(!item)return;
+      selectAcItem(drop._matches[+item.dataset.idx]);
+    });
+    g('confirmBtn').onclick=()=>{
+      const username=pName.value.trim();
+      const discordId=pId.value.trim();
+      if(!username&&!discordId){showToast('Add a username or ID first.',true);return;}
+      const ev=state.events.find(e=>e.id===eventId);
+      if(!ev)return;
+      ev[role].push({id:uid(),username,discordId});
+      closeModal();persist();
+      showToast(`${username||discordId} added as ${roleCfg[role].label}`);
+    };
+    pId.addEventListener('keydown',e=>{if(e.key==='Enter')g('confirmBtn').click();});
+  });
+}
+
+function confirmDeleteEvent(eventId){
+  const ev=state.events.find(e=>e.id===eventId);if(!ev)return;
+  openModal(`
+    <h3 style="color:var(--danger)"><i class="ti ti-trash" aria-hidden="true"></i> Delete Event?</h3>
+    <p style="color:var(--text-dim);font-size:12px;margin-bottom:4px;line-height:1.6;font-family:'Share Tech Mono',monospace">
+      Removes <strong style="color:var(--text)">${esc(ev.name)}</strong> and all roster data. Cannot be undone.
+    </p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="cancelBtn">Cancel</button>
+      <button class="btn-confirm" id="confirmBtn" style="background:var(--danger);color:#fff">Confirm Delete</button>
+    </div>
+  `,()=>{
+    g('cancelBtn').onclick=closeModal;
+    g('confirmBtn').onclick=()=>{
+      state.events=state.events.filter(e=>e.id!==eventId);
+      closeModal();persist();
+    };
+  });
+}
+
+function removePerson(eventId,role,personId){
+  const ev=state.events.find(e=>e.id===eventId);if(!ev)return;
+  ev[role]=ev[role].filter(p=>p.id!==personId);
+  persist();
+}
+
+const ROLE_WEIGHT={host:3,cohost:2,attendee:1};
+function leaderboardData(){
+  const map=new Map();
+  for(const ev of state.events){
+    for(const role of['host','cohost','attendee']){
+      for(const p of(ev[role]||[])){
+        const key=(p.discordId||p.username||'').toLowerCase()||p.id;
+        if(!map.has(key))map.set(key,{username:p.username,discordId:p.discordId,host:0,cohost:0,attendee:0,events:new Set()});
+        const entry=map.get(key);
+        entry[role]++;entry.events.add(ev.id);
+        if(!entry.username&&p.username)entry.username=p.username;
+        if(!entry.discordId&&p.discordId)entry.discordId=p.discordId;
+      }
+    }
+  }
+  return [...map.values()].map(e=>({
+    ...e,eventCount:e.events.size,hosting:e.host+e.cohost,
+    total:e.host*ROLE_WEIGHT.host+e.cohost*ROLE_WEIGHT.cohost+e.attendee*ROLE_WEIGHT.attendee
+  }));
+}
+
+let lbMetric='total';
+function renderLeaderboard(){
+  const data=leaderboardData();
+  const list=g('lbList');
+  if(!data.length){
+    list.innerHTML=`<div class="lb-empty"><i class="ti ti-shield-off" aria-hidden="true"></i>No activity recorded.</div>`;
+    return;
+  }
+  const sortKey=lbMetric==='total'?'total':lbMetric==='events'?'eventCount':'hosting';
+  const sorted=[...data].sort((a,b)=>b[sortKey]-a[sortKey]).filter(e=>e[sortKey]>0).slice(0,10);
+  if(!sorted.length){list.innerHTML=`<div class="lb-empty"><i class="ti ti-shield-off"></i>No data on this metric.</div>`;return;}
+  list.innerHTML=sorted.map((e,i)=>{
+    const name=e.username||e.discordId||'Unknown';
+    return `<div class="lb-row">
+      <span class="lb-rank">${i+1}</span>
+      <div class="lb-avatar">${esc(initials(name))}</div>
+      <div class="lb-info">
+        <div class="lb-name" title="${esc(name)}">${esc(name)}</div>
+        <div class="lb-breakdown">
+          ${e.host?`<span class="h">${e.host}H</span>`:''}
+          ${e.cohost?`<span class="c">${e.cohost}C</span>`:''}
+          ${e.attendee?`<span class="a">${e.attendee}A</span>`:''}
+        </div>
+      </div>
+      <span class="lb-score">${e[sortKey]}</span>
+    </div>`;
+  }).join('');
+}
+
+g('lbTabs').addEventListener('click',e=>{
+  const btn=e.target.closest('.lb-tab');
+  if(!btn)return;
+  lbMetric=btn.dataset.metric;
+  [...g('lbTabs').children].forEach(c=>c.classList.toggle('active',c===btn));
+  renderLeaderboard();
+});
+
+function personPillHtml(p,role,eventId){
+  const name=p.username||'Unknown';
+  return `<div class="person-pill">
+    <div class="avatar">${esc(initials(name))}</div>
+    <span class="person-name" title="${esc(name)}">${esc(name)}</span>
+    ${p.discordId?`<span class="person-id">${esc(p.discordId)}</span>`:''}
+    <button class="remove-x" title="Remove" onclick="removePerson('${eventId}','${role}','${p.id}')"><i class="ti ti-x" aria-hidden="true" style="font-size:11px"></i></button>
+  </div>`;
+}
+
+function roleColHtml(ev,role){
+  const cfg=roleCfg[role];
+  const people=ev[role]||[];
+  return `<div class="role-col ${role}">
+    <div class="role-label">${cfg.label}<span class="cnt">${people.length}</span></div>
+    <div class="person-list">${people.map(p=>personPillHtml(p,role,ev.id)).join('')}</div>
+    <button class="add-row" onclick="openAddPersonModal('${ev.id}','${role}')">
+      <i class="ti ti-plus" style="font-size:11px" aria-hidden="true"></i>Add ${cfg.label.toLowerCase()}
+    </button>
+  </div>`;
+}
+
+function eventCardHtml(ev){
+  const h=ev.host?.length||0,c=ev.cohost?.length||0,a=ev.attendee?.length||0,tot=h+c+a;
+  return `<div class="event-card" data-evid="${ev.id}">
+    <div class="event-head">
+      <div class="event-head-left">
+        <div class="event-icon"><i class="ti ti-target" aria-hidden="true"></i></div>
+        <div>
+          <div class="event-name">${esc(ev.name)}</div>
+          <div class="event-meta">
+            ${ev.date?`<span>${esc(ev.date)}</span><span class="meta-sep">·</span>`:''}
+            <span>${tot} ${tot===1?'personnel':'personnel'}</span>
+          </div>
+        </div>
+      </div>
+      <div class="event-head-right">
+        <div class="count-pills">
+          ${h?`<span class="count-pill h">${h}H</span>`:''}
+          ${c?`<span class="count-pill c">${c}C</span>`:''}
+          ${a?`<span class="count-pill a">${a}A</span>`:''}
+        </div>
+        <button class="icon-btn" title="Delete event" onclick="confirmDeleteEvent('${ev.id}')"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="roles-grid">
+      ${roleColHtml(ev,'host')}${roleColHtml(ev,'cohost')}${roleColHtml(ev,'attendee')}
+    </div>
+  </div>`;
+}
+
+function render(){
+  const c=g('eventsContainer');
+  if(!state.events.length){
+    c.innerHTML=`<div class="empty-state">
+      <div class="empty-icon"><i class="ti ti-shield-off" aria-hidden="true"></i></div>
+      <h3>No operations logged</h3>
+      <p>Create your first event to begin tracking personnel.</p>
+    </div>`;
+  } else {
+    c.innerHTML=state.events.map(eventCardHtml).join('');
+  }
+  renderLeaderboard();
+}
+
+// Logo image support via URL hash
+function applyLogoFromHash(){
+  const hash=window.location.hash.slice(1);
+  if(hash&&hash.startsWith('logo=')){
+    const url=decodeURIComponent(hash.slice(5));
+    const wrap=g('logoWrap');
+    wrap.innerHTML=`<img src="${esc(url)}" alt="Logo" onerror="this.parentElement.innerHTML='<i class=\\"ti ti-shield-bolt logo-fallback\\" aria-hidden=\\"true\\"></i>'">`;
+  }
+}
+applyLogoFromHash();
+window.addEventListener('hashchange',applyLogoFromHash);
+
+window.removePerson=removePerson;
+window.openAddPersonModal=openAddPersonModal;
+window.confirmDeleteEvent=confirmDeleteEvent;
+
+g('newEventBtn').addEventListener('click',openNewEventModal);
+loadEvents();
+</script>
+</body>
+</html>
