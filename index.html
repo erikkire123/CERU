@@ -18,6 +18,7 @@
   --cohost:#5ba8c8;--cohost-dim:#5ba8c814;--cohost-glow:#5ba8c830;
   --attendee:#7a9e8e;--attendee-dim:#7a9e8e14;
   --danger:#b85454;--danger-dim:#b8545414;
+  --rank:#c87fd4;--rank-dim:#c87fd414;
   --accent:#d4a843;--r:7px;--r-sm:4px;
 }
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -303,6 +304,29 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
 .ac-role.host{background:var(--host-dim);color:var(--host);}
 .ac-role.cohost{background:var(--cohost-dim);color:var(--cohost);}
 .ac-role.attendee{background:var(--attendee-dim);color:var(--attendee);}
+
+/* Rank badge — used on personnel roster rows, add-person dropdown, pills, profile */
+.rank-badge{font-family:'Share Tech Mono',monospace;font-size:9.5px;padding:2px 7px;border-radius:2px;background:var(--rank-dim);color:var(--rank);white-space:nowrap;letter-spacing:.04em;flex-shrink:0;}
+.rank-badge.sm{font-size:9px;padding:1px 5px;}
+
+/* Wide modal variant for the personnel roster */
+.modal.wide{max-width:560px;}
+
+/* Personnel roster panel */
+.personnel-toolbar{display:flex;gap:8px;margin-bottom:12px;}
+.personnel-toolbar input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 12px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:12px;}
+.personnel-toolbar input:focus{outline:none;border-color:var(--accent);}
+.personnel-list{display:flex;flex-direction:column;gap:6px;max-height:380px;overflow-y:auto;margin-bottom:4px;}
+.personnel-row{display:flex;align-items:center;gap:10px;background:var(--surface-raised);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 10px;animation:pill-in .2s ease both;}
+.personnel-row .avatar{width:30px;height:30px;font-size:.7rem;background:var(--rank-dim);color:var(--rank);}
+.personnel-row-info{flex:1;min-width:0;}
+.personnel-row-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.personnel-row-id{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.personnel-row-actions{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.personnel-empty{text-align:center;padding:30px 10px;color:var(--text-muted);font-size:12px;font-family:'Share Tech Mono',monospace;}
+.personnel-form{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--border);padding-top:14px;margin-top:4px;flex-wrap:wrap;}
+.personnel-form .field{margin-bottom:0;flex:1;min-width:110px;}
+.personnel-form button{flex-shrink:0;height:38px;}
 .modal-actions{display:flex;gap:8px;margin-top:18px;}
 .btn-secondary{flex:1;background:transparent;border:1px solid var(--border);color:var(--text-dim);border-radius:var(--r-sm);padding:9px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;}
 .btn-secondary:disabled{cursor:wait;opacity:.85;}
@@ -393,6 +417,7 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
         <div class="search-results" id="searchResults" role="listbox"></div>
       </div>
       <button class="ghost" id="webhookSettingsBtn"><i class="ti ti-settings" aria-hidden="true"></i> Webhook</button>
+      <button class="ghost" id="personnelBtn"><i class="ti ti-id-badge-2" aria-hidden="true"></i> Personnel</button>
       <button class="primary" id="newEventBtn"><i class="ti ti-plus" aria-hidden="true"></i> New Event</button>
     </div>
   </header>
@@ -465,7 +490,7 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
 const BIN_ID='6a3d2bacda38895dfefd5e8e';
 const API_KEY='$2a$10$9dKNzVl1cUjZzcndX/LDp.kK8zdWOWnDTklDrWJTGZ0vGN7Jjdy6K';
 const BASE=`https://api.jsonbin.io/v3/b/${BIN_ID}`;
-let state={events:[],audit:[],webhookUrl:'https://discord.com/api/webhooks/1519797739825659954/nXj4cl16HOJL7jGaT6GvxMnD1_v0lGNu2uFdeaTKyMrcQPPJXVuM13um2Xz9T-nvhMok'};
+let state={events:[],audit:[],personnel:[],webhookUrl:'https://discord.com/api/webhooks/1519797739825659954/nXj4cl16HOJL7jGaT6GvxMnD1_v0lGNu2uFdeaTKyMrcQPPJXVuM13um2Xz9T-nvhMok'};
 let eventFilterQuery='';
 let eventSort='newest';
 
@@ -539,9 +564,31 @@ function allPeople(){
   return out;
 }
 
+/* Personnel roster — standalone people not tied to any one event */
+function personnelKey(p){return(p.discordId||p.username||'').toLowerCase()||p.id;}
+function findPersonnel(key){return state.personnel.find(p=>personnelKey(p)===key);}
+function rankFor(key){const rec=findPersonnel(key);return rec?.rank||'';}
+function allPersonnelAsPeople(){
+  // Surface the roster in the same shape allPeople() produces, so search/autocomplete sees them
+  // even if they've never been added to an event yet.
+  return state.personnel.map(p=>({...p,role:'attendee',eventName:'',eventId:'',eventDate:'',_fromRoster:true}));
+}
+function combinedPeoplePool(){
+  const seen=new Set();const out=[];
+  for(const p of allPeople()){const k=personKey(p);if(seen.has(k))continue;seen.add(k);out.push(p);}
+  for(const p of allPersonnelAsPeople()){const k=personnelKey(p);if(seen.has(k))continue;seen.add(k);out.push(p);}
+  return out;
+}
+
 /* Build a unified profile for a person key */
 function buildProfile(key){
-  const profile={username:'',discordId:'',host:0,cohost:0,attendee:0,eventSet:new Set(),eventDetails:[],lastActive:null};
+  const profile={username:'',discordId:'',rank:'',host:0,cohost:0,attendee:0,eventSet:new Set(),eventDetails:[],lastActive:null};
+  const roster=findPersonnel(key);
+  if(roster){
+    profile.username=roster.username||'';
+    profile.discordId=roster.discordId||'';
+    profile.rank=roster.rank||'';
+  }
   for(const ev of state.events){
     for(const role of['host','cohost','attendee']){
       for(const p of(ev[role]||[])){
@@ -602,11 +649,11 @@ function activityGraphData(key){
 function fuzzyScore(str,q){str=str.toLowerCase();q=q.toLowerCase();if(str===q)return 100;if(str.startsWith(q))return 80;if(str.includes(q))return 60;let si=0,qi=0,sc=0;while(si<str.length&&qi<q.length){if(str[si]===q[qi]){sc++;qi++;}si++;}return qi===q.length?sc:0;}
 function searchPeople(q){
   if(!q)return[];
-  const people=allPeople(),results=[];
+  const people=combinedPeoplePool(),results=[];
   for(const p of people){const ns=fuzzyScore(p.username||'',q);const is=p.discordId?fuzzyScore(p.discordId,q):0;const best=Math.max(ns,is);if(best>0)results.push({...p,_score:best});}
   results.sort((a,b)=>b._score-a._score);
   const seen=new Set();
-  return results.filter(r=>{const k=r.id+r.eventId;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,8);
+  return results.filter(r=>{const k=personKey(r);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,8);
 }
 
 const searchInput=g('globalSearch'),searchResults=g('searchResults');let searchActive=-1;
@@ -614,12 +661,18 @@ function renderSearchResults(q){
   const results=searchPeople(q);
   if(!results.length){searchResults.innerHTML=`<div class="sr-empty">No results for "${esc(q)}"</div>`;searchResults.classList.add('show');return;}
   const roleColors={host:'var(--host)',cohost:'var(--cohost)',attendee:'var(--attendee)'};
-  searchResults.innerHTML=results.map((r,i)=>`
-    <div class="sr-item" role="option" data-idx="${i}" data-evid="${r.eventId}" data-pkey="${esc(personKey(r))}">
+  searchResults.innerHTML=results.map((r,i)=>{
+    const key=personKey(r);const rank=rankFor(key);
+    const metaParts=[r.discordId?esc(r.discordId):'no ID'];
+    metaParts.push(r._fromRoster?'roster only':esc(r.eventName));
+    return `
+    <div class="sr-item" role="option" data-idx="${i}" data-evid="${r.eventId||''}" data-pkey="${esc(key)}">
       <div class="sr-avatar" style="background:${roleColors[r.role]}18;color:${roleColors[r.role]}">${esc(initials(r.username))}</div>
-      <div class="sr-info"><div class="sr-name">${esc(r.username||'Unknown')}</div><div class="sr-meta">${r.discordId?esc(r.discordId):'no ID'} &middot; ${esc(r.eventName)}</div></div>
-      <span class="sr-badge ${r.role}">${r.role}</span>
-    </div>`).join('');
+      <div class="sr-info"><div class="sr-name">${esc(r.username||'Unknown')}</div><div class="sr-meta">${metaParts.join(' &middot; ')}</div></div>
+      ${rank?`<span class="rank-badge sm">${esc(rank)}</span>`:''}
+      ${r._fromRoster?'':`<span class="sr-badge ${r.role}">${r.role}</span>`}
+    </div>`;
+  }).join('');
   searchResults.classList.add('show');searchActive=-1;
 }
 searchInput.addEventListener('input',()=>{const q=searchInput.value.trim();if(!q){searchResults.classList.remove('show');return;}renderSearchResults(q);});
@@ -656,6 +709,7 @@ async function loadEvents(){
     const d=await r.json();const rec=d.record;
     state.events=Array.isArray(rec)?rec:Array.isArray(rec?.events)?rec.events:[];
     state.audit=Array.isArray(rec?.audit)?rec.audit:[];
+    state.personnel=Array.isArray(rec?.personnel)?rec.personnel:[];
     state.webhookUrl=typeof rec?.webhookUrl==='string'?rec.webhookUrl:'';
     g('statusText').textContent='operational';setStatus('ok');render();
   }catch(e){
@@ -666,7 +720,7 @@ async function loadEvents(){
 async function saveEvents(){
   setStatus('saving');g('statusText').textContent='saving...';
   try{
-    const r=await fetch(BASE,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},body:JSON.stringify({events:state.events,audit:state.audit,webhookUrl:state.webhookUrl})});
+    const r=await fetch(BASE,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},body:JSON.stringify({events:state.events,audit:state.audit,personnel:state.personnel,webhookUrl:state.webhookUrl})});
     if(!r.ok)throw new Error('HTTP '+r.status);
     g('statusText').textContent='operational';setStatus('ok');pingStatus();
   }catch(e){
@@ -734,10 +788,13 @@ async function sendProfileToWebhook(key){
     {name:'Total Score',value:`\`${prof.total}\` pts`,inline:true},
     {name:'Events',value:`\`${prof.eventCount}\` / ${totalEvents}`,inline:true},
     {name:'Attendance',value:`\`${pct}%\``,inline:true},
+  ];
+  if(prof.rank)fields.push({name:'Rank',value:prof.rank,inline:true});
+  fields.push(
     {name:'Host',value:`\`${prof.host}\``,inline:true},
     {name:'Co-Host',value:`\`${prof.cohost}\``,inline:true},
     {name:'Attendee',value:`\`${prof.attendee}\``,inline:true},
-  ];
+  );
   if(streak>=2)fields.push({name:'🔥 Best Streak',value:`${streak} events in a row`,inline:true});
   fields.push({name:'Last Active',value:lastActive,inline:true});
   fields.push({name:'Recent Events',value:recentLines,inline:false});
@@ -766,7 +823,7 @@ function updateWebhookPill(){
 }
 
 /* Modal helpers */
-function closeModal(){g('overlay').classList.remove('show');g('modalBox').innerHTML='';}
+function closeModal(){g('overlay').classList.remove('show');g('modalBox').innerHTML='';g('modalBox').classList.remove('wide');}
 function openModal(html,cb){g('modalBox').innerHTML=html;g('overlay').classList.add('show');if(cb)cb();setTimeout(()=>{const f=g('modalBox').querySelector('input');if(f)f.focus();},60);}
 g('overlay').addEventListener('click',e=>{if(e.target===g('overlay'))closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
@@ -789,6 +846,83 @@ function openWebhookSettingsModal(){
   });
 }
 g('webhookSettingsBtn').addEventListener('click',openWebhookSettingsModal);
+
+/* Personnel roster — standalone people you can add once, then select everywhere */
+function personnelRowHtml(p){
+  const key=personnelKey(p);
+  const evCount=buildProfile(key).eventCount;
+  return `<div class="personnel-row" data-pkey="${esc(key)}">
+    <div class="avatar">${esc(initials(p.username||p.discordId))}</div>
+    <div class="personnel-row-info">
+      <div class="personnel-row-name">${esc(p.username||'Unknown')}</div>
+      <div class="personnel-row-id">${p.discordId?esc(p.discordId):'no ID'}${evCount?` &middot; ${evCount} event${evCount!==1?'s':''}`:''}</div>
+    </div>
+    ${p.rank?`<span class="rank-badge">${esc(p.rank)}</span>`:''}
+    <div class="personnel-row-actions">
+      <button class="icon-btn info-btn" title="View profile" data-act="view" data-pkey="${esc(key)}"><i class="ti ti-id-badge-2" aria-hidden="true"></i></button>
+      <button class="icon-btn" title="Remove from roster" data-act="del" data-pkey="${esc(key)}"><i class="ti ti-trash" aria-hidden="true"></i></button>
+    </div>
+  </div>`;
+}
+function renderPersonnelList(query){
+  const body=g('personnelListBody');if(!body)return;
+  const q=(query||'').trim().toLowerCase();
+  let list=[...state.personnel];
+  if(q)list=list.filter(p=>(p.username||'').toLowerCase().includes(q)||(p.discordId||'').includes(q)||(p.rank||'').toLowerCase().includes(q));
+  list.sort((a,b)=>(a.username||'').localeCompare(b.username||''));
+  if(!list.length){body.innerHTML=`<div class="personnel-empty"><i class="ti ti-id-badge-2-off" aria-hidden="true" style="font-size:20px;display:block;margin-bottom:8px"></i>${state.personnel.length?'No matches.':'No personnel added yet. Add someone below.'}</div>`;return;}
+  body.innerHTML=list.map(personnelRowHtml).join('');
+}
+function openPersonnelModal(){
+  openModal(`
+    <h3><i class="ti ti-id-badge-2" style="color:var(--rank)" aria-hidden="true"></i> Personnel Roster</h3>
+    <div class="personnel-toolbar"><input id="personnelSearch" type="text" placeholder="Search roster..." autocomplete="off"></div>
+    <div class="personnel-list" id="personnelListBody"></div>
+    <div class="personnel-form">
+      <div class="field"><label for="newPName">Username</label><input id="newPName" type="text" placeholder="e.g. nova.exe"></div>
+      <div class="field mono"><label for="newPId">Discord ID</label><input id="newPId" type="text" placeholder="optional"></div>
+      <div class="field"><label for="newPRank">Rank</label><input id="newPRank" type="text" placeholder="e.g. Sergeant"></div>
+      <button class="btn-confirm" id="addPersonnelBtn" style="background:var(--rank);color:#0e0f12;flex:0 0 auto;padding:9px 16px"><i class="ti ti-plus" aria-hidden="true"></i></button>
+    </div>
+    <div class="modal-actions"><button class="btn-confirm" id="confirmBtn" style="background:var(--surface-raised);color:var(--text);border:1px solid var(--border-light)">Close</button></div>`,
+  ()=>{
+    renderPersonnelList('');
+    g('confirmBtn').onclick=closeModal;
+    g('personnelSearch').addEventListener('input',()=>renderPersonnelList(g('personnelSearch').value));
+    g('personnelListBody').addEventListener('click',e=>{
+      const btn=e.target.closest('button[data-act]');if(!btn)return;
+      const key=btn.dataset.pkey;
+      if(btn.dataset.act==='view'){closeModal();openProfileModal(key);}
+      else if(btn.dataset.act==='del'){
+        const idx=state.personnel.findIndex(p=>personnelKey(p)===key);if(idx===-1)return;
+        const removed=state.personnel[idx];
+        state.personnel.splice(idx,1);saveEvents();render();
+        logAudit('remove',`Removed <strong>${esc(removed.username||removed.discordId||'Unknown')}</strong> from personnel roster`);
+        showToast(`Removed ${removed.username||removed.discordId} from roster`,false,()=>{
+          state.personnel.splice(idx,0,removed);saveEvents();render();
+          renderPersonnelList(g('personnelSearch')?.value);
+        });
+        renderPersonnelList(g('personnelSearch').value);
+      }
+    });
+    function addFromForm(){
+      const username=g('newPName').value.trim(),discordId=g('newPId').value.trim(),rank=g('newPRank').value.trim();
+      if(!username&&!discordId){showToast('Add a username or ID first.',true);return;}
+      const key=(discordId||username).toLowerCase();
+      if(state.personnel.some(p=>personnelKey(p)===key)){showToast('Already on the roster.',true);return;}
+      state.personnel.push({id:uid(),username,discordId,rank});
+      saveEvents();render();renderPersonnelList(g('personnelSearch').value);
+      logAudit('add',`Added <strong>${esc(username||discordId)}</strong> to personnel roster${rank?` (${esc(rank)})`:''}`);
+      showToast(`${username||discordId} added to roster`);
+      g('newPName').value='';g('newPId').value='';g('newPRank').value='';g('newPName').focus();
+    }
+    g('addPersonnelBtn').onclick=addFromForm;
+    ['newPName','newPId','newPRank'].forEach(id=>g(id).addEventListener('keydown',e=>{if(e.key==='Enter')addFromForm();}));
+    // widen this particular modal
+    g('modalBox').classList.add('wide');
+  });
+}
+g('personnelBtn').addEventListener('click',openPersonnelModal);
 
 /* New event */
 function openNewEventModal(){
@@ -816,7 +950,7 @@ const roleCfg={host:{label:'Host',color:'var(--host)'},cohost:{label:'Co-Host',c
 
 /* Add person */
 function openAddPersonModal(eventId,role){
-  const cfg=roleCfg[role];const existingPeople=allPeople();
+  const cfg=roleCfg[role];const existingPeople=combinedPeoplePool();
   openModal(`
     <h3><span class="role-dot" style="background:${cfg.color}"></span>Add ${cfg.label}</h3>
     <div class="field"><label for="pName">Discord username</label>
@@ -824,7 +958,7 @@ function openAddPersonModal(eventId,role){
     </div>
     <div class="field mono"><label for="pId">Discord ID</label>
       <input id="pId" type="text" placeholder="e.g. 482910374659028992">
-      <div class="field-hint">Right-click user in Discord (Dev Mode on) → Copy User ID</div>
+      <div class="field-hint">Right-click user in Discord (Dev Mode on) → Copy User ID. Tip: add people once under Personnel and they'll be selectable here automatically.</div>
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" id="cancelBtn">Cancel</button>
@@ -835,10 +969,19 @@ function openAddPersonModal(eventId,role){
     function selectAcItem(p){pName.value=p.username||'';pId.value=p.discordId||'';drop.classList.remove('show');acIdx=-1;}
     pName.addEventListener('input',()=>{
       const q=pName.value.trim();if(!q){drop.classList.remove('show');return;}
-      const matches=existingPeople.filter(p=>(p.username||'').toLowerCase().includes(q.toLowerCase())).slice(0,6);
+const seen=new Set();
+const matches=existingPeople.filter(p=>{
+  const k=personKey(p);
+  if(!p.username||seen.has(k))return false;
+  seen.add(k);
+  return p.username.toLowerCase().includes(q.toLowerCase());
+}).slice(0,6);
       if(!matches.length){drop.classList.remove('show');return;}
       const rc={host:'var(--host)',cohost:'var(--cohost)',attendee:'var(--attendee)'};
-      drop.innerHTML=matches.map((p,i)=>`<div class="ac-item" data-idx="${i}"><div class="ac-avatar" style="background:${rc[p.role]}22;color:${rc[p.role]}">${esc(initials(p.username))}</div><div class="ac-info"><div class="ac-name">${esc(p.username)}</div><div class="ac-sub">${p.discordId?esc(p.discordId):'no ID'}</div></div><span class="ac-role ${p.role}">${p.role}</span></div>`).join('');
+      drop.innerHTML=matches.map((p,i)=>{
+        const rank=rankFor(personKey(p));
+        return `<div class="ac-item" data-idx="${i}"><div class="ac-avatar" style="background:${rc[p.role]}22;color:${rc[p.role]}">${esc(initials(p.username))}</div><div class="ac-info"><div class="ac-name">${esc(p.username)}</div><div class="ac-sub">${p.discordId?esc(p.discordId):'no ID'}${p._fromRoster?' &middot; roster':''}</div></div>${rank?`<span class="rank-badge sm">${esc(rank)}</span>`:''}</div>`;
+      }).join('');
       drop._matches=matches;drop.classList.add('show');acIdx=-1;
     });
     pName.addEventListener('keydown',e=>{
@@ -1010,6 +1153,7 @@ function openProfileModal(key){
         <div class="profile-name">${esc(name)}</div>
         ${prof.discordId?`<div class="profile-id"><i class="ti ti-brand-discord" aria-hidden="true"></i> ${esc(prof.discordId)}</div>`:''}
         <span class="profile-role-badge" style="background:${roleColor}14;color:${roleColor}"><i class="ti ti-star" aria-hidden="true" style="font-size:9px"></i> ${lastRole}</span>
+        ${prof.rank?`<span class="rank-badge" style="margin-left:5px">${esc(prof.rank)}</span>`:''}
         ${streak>=2?`<span class="profile-role-badge" style="background:var(--host-dim);color:var(--accent);margin-left:5px"><i class="ti ti-flame" aria-hidden="true" style="font-size:9px"></i> ${streak} streak</span>`:''}
       </div>
     </div>
@@ -1227,6 +1371,7 @@ function renderStats(){
 function personPillHtml(p,role,eventId){
   const name=p.username||'Unknown';
   const key=personKey(p);
+  const rank=rankFor(key);
   const totalEvents=state.events.length;
   let pct=null,pctClass='mid';
   if(totalEvents>0){
@@ -1241,6 +1386,7 @@ function personPillHtml(p,role,eventId){
       <div class="avatar">${esc(initials(name))}</div>
       <span class="person-name">${esc(name)}</span>
       ${p.discordId?`<span class="person-id">${esc(p.discordId)}</span>`:''}
+      ${rank?`<span class="rank-badge sm">${esc(rank)}</span>`:''}
       ${pct!==null?`<span class="person-pct ${pctClass}" data-pct="${pct}">${pct}%</span>`:''}
     </div>
     <button class="remove-x" title="Remove" onclick="removePerson('${eventId}','${role}','${p.id}')"><i class="ti ti-x" aria-hidden="true" style="font-size:11px"></i></button>
