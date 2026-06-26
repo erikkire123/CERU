@@ -84,7 +84,7 @@ button.ghost{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:13px;le
 button.ghost:hover{border-color:var(--border-light);color:var(--text);}
 button.ghost:disabled{opacity:.4;cursor:not-allowed;}
 
-/* View tabs — switch between Events and Personnel like browser tabs */
+/* View tabs */
 .view-tabs{display:flex;gap:2px;margin-bottom:22px;border-bottom:1px solid var(--border);}
 .view-tab{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:transparent;border:none;color:var(--text-dim);padding:10px 18px 12px;cursor:pointer;display:flex;align-items:center;gap:7px;position:relative;transition:color .18s;border-radius:var(--r-sm) var(--r-sm) 0 0;}
 .view-tab:hover{color:var(--text);background:var(--surface);}
@@ -167,7 +167,7 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
 .role-label .cnt{background:var(--surface-raised);border-radius:2px;padding:1px 5px;font-size:.6rem;color:var(--text-muted);}
 .person-list{display:flex;flex-direction:column;gap:4px;margin-bottom:7px;}
 
-/* Person pill — clickable + draggable */
+/* Person pill */
 .person-pill{display:flex;align-items:center;gap:7px;background:var(--surface-raised);border:1px solid var(--border);border-radius:var(--r-sm);padding:5px 8px 5px 5px;transition:border-color .15s,background .15s,opacity .15s;animation:pill-in .22s ease both;position:relative;}
 .person-pill.dragging{opacity:.35;transform:scale(.96);}
 .person-pill.landed{animation:pill-landed .4s cubic-bezier(.22,.61,.36,1);}
@@ -183,7 +183,7 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
 .role-col.cohost .avatar{background:var(--cohost-dim);color:var(--cohost);}
 .role-col.attendee .avatar{background:var(--attendee-dim);color:var(--attendee);}
 .person-name{font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;transition:color .15s;}
-.person-id{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text-muted);white-space:nowrap;}
+.person-id{display:none;}
 
 /* Per-person attendance pct badge */
 .person-pct{font-family:'Share Tech Mono',monospace;font-size:9px;padding:1px 5px;border-radius:2px;white-space:nowrap;flex-shrink:0;letter-spacing:.03em;}
@@ -238,34 +238,6 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
 .stat-chip-val{font-family:'Share Tech Mono',monospace;font-size:15px;color:var(--accent);font-weight:600;}
 .stat-chip-lbl{font-family:'Share Tech Mono',monospace;font-size:9.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em;margin-top:2px;}
 
-/* Audit log */
-.audit-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-top:16px;position:relative;overflow:hidden;}
-.audit-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--cohost);opacity:.6;}
-.audit-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;gap:10px;transition:background .15s;}
-.audit-head:hover{background:var(--surface-raised);}
-.audit-head-left{display:flex;align-items:center;gap:9px;}
-.audit-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:var(--cohost);display:flex;align-items:center;gap:7px;}
-.audit-count{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-muted);background:var(--surface-raised);padding:1px 7px;border-radius:2px;}
-.audit-toggle-icon{color:var(--text-dim);font-size:14px;transition:transform .25s cubic-bezier(.22,.61,.36,1);}
-.audit-panel.collapsed .audit-toggle-icon{transform:rotate(-90deg);}
-.audit-body-outer{max-height:340px;overflow:hidden;transition:max-height .35s cubic-bezier(.22,.61,.36,1);}
-.audit-panel.collapsed .audit-body-outer{max-height:0;}
-.audit-body{overflow-y:auto;max-height:340px;}
-.audit-row{display:flex;align-items:flex-start;gap:10px;padding:9px 16px;border-bottom:1px solid var(--border);font-size:12px;animation:audit-in .2s ease both;}
-@keyframes audit-in{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
-.audit-row:last-child{border-bottom:none;}
-.audit-icon{width:22px;height:22px;border-radius:var(--r-sm);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px;}
-.audit-icon.create{background:var(--host-dim);color:var(--host);}
-.audit-icon.delete{background:var(--danger-dim);color:var(--danger);}
-.audit-icon.add{background:var(--cohost-dim);color:var(--cohost);}
-.audit-icon.remove{background:var(--attendee-dim);color:var(--text-dim);}
-.audit-icon.edit{background:var(--host-dim);color:var(--accent);}
-.audit-icon.move{background:var(--cohost-dim);color:var(--cohost);}
-.audit-text{flex:1;min-width:0;color:var(--text-dim);line-height:1.55;}
-.audit-text strong{color:var(--text);font-weight:600;}
-.audit-time{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-muted);flex-shrink:0;white-space:nowrap;margin-top:2px;}
-.audit-empty{padding:28px;text-align:center;color:var(--text-muted);font-size:12px;font-family:'Share Tech Mono',monospace;}
-
 /* Modal */
 .overlay{position:fixed;inset:0;background:#06070acc;display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s;}
 .overlay.show{opacity:1;pointer-events:auto;}
@@ -281,25 +253,14 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
 .role-dot{width:8px;height:8px;border-radius:1px;flex-shrink:0;}
 .field{margin-bottom:13px;}
 .field label{display:block;font-family:'Share Tech Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:5px;}
-.field-inner{
-    display:flex;
-    flex-direction:column;
-}
+.field-inner{display:flex;flex-direction:column;}
 .field input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:9px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;transition:border-color .15s,box-shadow .15s;}
 .field input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--host-dim);}
 .field input::placeholder{color:var(--text-muted);}
 .field.mono input{font-family:'Share Tech Mono',monospace;font-size:12px;}
 .field-hint{font-size:10.5px;color:var(--text-muted);margin-top:4px;line-height:1.5;font-family:'Share Tech Mono',monospace;}
-  
 
-  
-.autocomplete-drop{
-    position:static;
-    margin-top:4px;
-    max-height:180px;
-    overflow-y:auto;
-    z-index:auto;
-}
+.autocomplete-drop{position:static;margin-top:4px;max-height:180px;overflow-y:auto;z-index:auto;}
 .autocomplete-drop.show{display:block;}
 .ac-item{padding:7px 11px;cursor:pointer;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--border);transition:background .1s;}
 .ac-item:last-child{border-bottom:none;}
@@ -309,12 +270,11 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
 .ac-name{font-size:13px;font-weight:500;}
 .ac-sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
 .ac-role{font-size:10px;padding:2px 6px;border-radius:2px;font-family:'Share Tech Mono',monospace;flex-shrink:0;}
-/* Rank badge — used on personnel roster rows, add-person dropdown, pills, profile */
 .rank-badge{font-family:'Share Tech Mono',monospace;font-size:9.5px;padding:2px 7px;border-radius:2px;background:var(--rank-dim);color:var(--rank);white-space:nowrap;letter-spacing:.04em;flex-shrink:0;border:1px solid var(--rank-dim);}
 .rank-badge.sm{font-size:9px;padding:1px 5px;}
 .rank-badge.editable{cursor:default;}
 
-/* Personnel page — full browser-tab-style view */
+/* Personnel page */
 .personnel-page-list{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;}
 .personnel-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;display:flex;align-items:center;gap:13px;transition:border-color .2s,box-shadow .2s,transform .2s;animation:card-in .35s cubic-bezier(.22,.61,.36,1) both;position:relative;}
 .personnel-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--rank);opacity:.4;transition:opacity .2s;border-radius:2px 0 0 2px;}
@@ -330,7 +290,6 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
 .personnel-empty i{font-size:32px;color:var(--text-muted);display:block;margin-bottom:12px;}
 .personnel-empty p{font-size:12px;font-family:'Share Tech Mono',monospace;color:var(--text-muted);margin-top:4px;}
 
-/* Add-to-roster card at bottom of personnel page */
 .personnel-add-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;}
 .personnel-add-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--rank);opacity:.6;}
 .personnel-add-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rank);display:flex;align-items:center;gap:7px;margin-bottom:13px;}
@@ -450,21 +409,11 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
           <option value="oldest">Oldest first</option>
           <option value="most">Most personnel</option>
           <option value="least">Least personnel</option>
-          <option value="az">Name A–Z</option>
+          <option value="az">Name A&ndash;Z</option>
         </select>
         <span class="toolbar-count" id="toolbarCount"></span>
       </div>
       <div id="eventsContainer"></div>
-      <div class="audit-panel collapsed" id="auditPanel">
-        <div class="audit-head" id="auditHead">
-          <div class="audit-head-left">
-            <div class="audit-title"><i class="ti ti-history" aria-hidden="true"></i> Audit Log</div>
-            <span class="audit-count" id="auditCount">0</span>
-          </div>
-          <i class="ti ti-chevron-down audit-toggle-icon" aria-hidden="true"></i>
-        </div>
-        <div class="audit-body-outer" id="auditBodyOuter"><div class="audit-body" id="auditBody"></div></div>
-      </div>
     </div>
     <aside>
       <div class="leaderboard">
@@ -491,8 +440,8 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
         <div class="stats-row">
           <div class="stat-chip"><div class="stat-chip-val" id="statEvents">0</div><div class="stat-chip-lbl">Events</div></div>
           <div class="stat-chip"><div class="stat-chip-val" id="statPeople">0</div><div class="stat-chip-lbl">Participants</div></div>
-          <div class="stat-chip"><div class="stat-chip-val" id="statAvgAtt">—</div><div class="stat-chip-lbl">Avg. Size</div></div>
-          <div class="stat-chip"><div class="stat-chip-val" id="statTopHost">—</div><div class="stat-chip-lbl">Top Host</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" id="statAvgAtt">&ndash;</div><div class="stat-chip-lbl">Avg. Size</div></div>
+          <div class="stat-chip"><div class="stat-chip-val" id="statTopHost">&ndash;</div><div class="stat-chip-lbl">Top Host</div></div>
         </div>
       </div>
     </aside>
@@ -506,8 +455,8 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
         <input type="text" id="personnelSearch" placeholder="Search roster by name, ID, or rank..." autocomplete="off">
       </div>
       <select class="sort-select" id="personnelSortSelect" aria-label="Sort roster">
-        <option value="az">Name A–Z</option>
-        <option value="za">Name Z–A</option>
+        <option value="az">Name A&ndash;Z</option>
+        <option value="za">Name Z&ndash;A</option>
         <option value="rank">Rank</option>
         <option value="events">Most events</option>
         <option value="recent">Recently added</option>
@@ -534,7 +483,7 @@ button.ghost:disabled{opacity:.4;cursor:not-allowed;}
 const BIN_ID='6a3d2bacda38895dfefd5e8e';
 const API_KEY='$2a$10$9dKNzVl1cUjZzcndX/LDp.kK8zdWOWnDTklDrWJTGZ0vGN7Jjdy6K';
 const BASE=`https://api.jsonbin.io/v3/b/${BIN_ID}`;
-let state={events:[],audit:[],personnel:[],webhookUrl:'https://discord.com/api/webhooks/1519797739825659954/nXj4cl16HOJL7jGaT6GvxMnD1_v0lGNu2uFdeaTKyMrcQPPJXVuM13um2Xz9T-nvhMok'};
+let state={events:[],personnel:[],webhookUrl:''};
 let eventFilterQuery='';
 let eventSort='newest';
 
@@ -553,16 +502,14 @@ function setStatus(s){
 function pingStatus(){
   const dot=g('statusDot');if(!dot)return;
   dot.classList.remove('ping');
-  void dot.offsetWidth; // restart animation
+  void dot.offsetWidth;
   dot.classList.add('ping');
 }
 
-/* Animate a number from its current displayed value to a target, easing out.
-   suffix (e.g. '%') is appended after each frame. Skips animation if value unchanged. */
 const _countState=new WeakMap();
 function animateCount(el,target,opts={}){
   if(!el)return;
-  const {suffix='',duration=550,fallback='—'}=opts;
+  const {suffix='',duration=550,fallback='&ndash;'}=opts;
   if(target===null||target===undefined||isNaN(target)){el.textContent=fallback;return;}
   const prev=_countState.get(el);
   if(prev===target){el.textContent=target+suffix;return;}
@@ -579,6 +526,7 @@ function animateCount(el,target,opts={}){
   }
   el._countRAF=requestAnimationFrame(frame);
 }
+
 function showToast(msg,isErr,undoFn){
   const t=g('toast');
   t.innerHTML=(isErr?'<i class="ti ti-alert-circle toast-icon"></i>':'<i class="ti ti-check toast-icon"></i>')+esc(msg);
@@ -608,13 +556,11 @@ function allPeople(){
   return out;
 }
 
-/* Personnel roster — standalone people not tied to any one event */
+/* Personnel roster */
 function personnelKey(p){return(p.discordId||p.username||'').toLowerCase()||p.id;}
 function findPersonnel(key){return state.personnel.find(p=>personnelKey(p)===key);}
 function rankFor(key){const rec=findPersonnel(key);return rec?.rank||'';}
 function allPersonnelAsPeople(){
-  // Surface the roster in the same shape allPeople() produces, so search/autocomplete sees them
-  // even if they've never been added to an event yet.
   return state.personnel.map(p=>({...p,role:'attendee',eventName:'',eventId:'',eventDate:'',_fromRoster:true}));
 }
 function combinedPeoplePool(){
@@ -624,15 +570,10 @@ function combinedPeoplePool(){
   return out;
 }
 
-/* Build a unified profile for a person key */
 function buildProfile(key){
   const profile={username:'',discordId:'',rank:'',host:0,cohost:0,attendee:0,eventSet:new Set(),eventDetails:[],lastActive:null};
   const roster=findPersonnel(key);
-  if(roster){
-    profile.username=roster.username||'';
-    profile.discordId=roster.discordId||'';
-    profile.rank=roster.rank||'';
-  }
+  if(roster){profile.username=roster.username||'';profile.discordId=roster.discordId||'';profile.rank=roster.rank||'';}
   for(const ev of state.events){
     for(const role of['host','cohost','attendee']){
       for(const p of(ev[role]||[])){
@@ -656,7 +597,6 @@ function buildProfile(key){
 
 function personKey(p){return(p.discordId||p.username||'').toLowerCase()||p.id;}
 
-/* Consecutive-event streak for a person, based on chronological event order */
 function personStreak(key){
   const sorted=[...state.events].sort((a,b)=>{const da=parseEventDate(a),db=parseEventDate(b);if(!da||!db)return 0;return da-db;});
   let streak=0,best=0;
@@ -668,7 +608,6 @@ function personStreak(key){
   return best;
 }
 
-/* Activity graph data — last 8 weeks */
 function activityGraphData(key){
   const now=new Date();now.setHours(0,0,0,0);
   const weeks=[];
@@ -735,7 +674,6 @@ searchResults.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{if(!g('searchWrap').contains(e.target))searchResults.classList.remove('show');});
 
-/* Global keyboard shortcuts: "/" focuses search, "n" opens new event */
 document.addEventListener('keydown',e=>{
   const tag=(e.target.tagName||'').toLowerCase();
   const typing=tag==='input'||tag==='textarea'||e.target.isContentEditable;
@@ -752,7 +690,6 @@ async function loadEvents(){
     if(!r.ok)throw new Error('HTTP '+r.status);
     const d=await r.json();const rec=d.record;
     state.events=Array.isArray(rec)?rec:Array.isArray(rec?.events)?rec.events:[];
-    state.audit=Array.isArray(rec?.audit)?rec.audit:[];
     state.personnel=Array.isArray(rec?.personnel)?rec.personnel:[];
     state.webhookUrl=typeof rec?.webhookUrl==='string'?rec.webhookUrl:'';
     g('statusText').textContent='operational';setStatus('ok');render();
@@ -764,36 +701,19 @@ async function loadEvents(){
 async function saveEvents(){
   setStatus('saving');g('statusText').textContent='saving...';
   try{
-    const r=await fetch(BASE,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},body:JSON.stringify({events:state.events,audit:state.audit,personnel:state.personnel,webhookUrl:state.webhookUrl})});
+    const r=await fetch(BASE,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},body:JSON.stringify({events:state.events,personnel:state.personnel,webhookUrl:state.webhookUrl})});
     if(!r.ok)throw new Error('HTTP '+r.status);
     g('statusText').textContent='operational';setStatus('ok');pingStatus();
   }catch(e){
     console.error(e);g('statusText').textContent='save failed';setStatus('err');
-    showToast('Could not save — try again.',true);
+    showToast('Could not save &mdash; try again.',true);
   }
 }
 function persist(){render();saveEvents();}
 
-/* Audit */
-function logAudit(type,text){
-  const entry={id:uid(),type,text,ts:new Date().toISOString()};
-  state.audit.unshift(entry);state.audit=state.audit.slice(0,200);
-  renderAudit();sendWebhook(type,text);
-}
-const AUDIT_ICON={create:'ti-calendar-plus',delete:'ti-trash',add:'ti-user-plus',remove:'ti-user-minus',edit:'ti-pencil',move:'ti-arrows-exchange'};
-function plainText(html){return html.replace(/<[^>]+>/g,'');}
-function renderAudit(){
-  const body=g('auditBody'),count=g('auditCount');count.textContent=state.audit.length;
-  if(!state.audit.length){body.innerHTML=`<div class="audit-empty">No changes logged yet.</div>`;return;}
-  body.innerHTML=state.audit.map(a=>{
-    const t=new Date(a.ts);const time=isNaN(t)?'':t.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-    return `<div class="audit-row"><div class="audit-icon ${a.type}"><i class="ti ${AUDIT_ICON[a.type]||'ti-dot'}" aria-hidden="true"></i></div><div class="audit-text">${a.text}</div><div class="audit-time">${esc(time)}</div></div>`;
-  }).join('');
-}
-g('auditHead').addEventListener('click',()=>g('auditPanel').classList.toggle('collapsed'));
-
-/* Webhook — Discord embed format */
+/* Webhook */
 const EMBED_COLORS={create:0xd4a843,delete:0xb85454,add:0x5ba8c8,remove:0x7a9e8e,edit:0xd4a843,move:0x5ba8c8};
+function plainText(html){return html.replace(/<[^>]+>/g,'');}
 async function sendWebhook(type,text){
   if(!state.webhookUrl)return;
   const plain=plainText(text);
@@ -811,7 +731,6 @@ async function sendWebhook(type,text){
   catch(e){console.error('Webhook failed',e);}
 }
 
-/* Send a single person's profile stats to Discord as a polished embed */
 async function sendProfileToWebhook(key){
   if(!state.webhookUrl){showToast('No webhook configured.',true);return false;}
   const prof=buildProfile(key);
@@ -820,14 +739,13 @@ async function sendProfileToWebhook(key){
   const pct=totalEvents?Math.round((prof.eventCount/totalEvents)*100):0;
   const lastRole=prof.eventDetails[prof.eventDetails.length-1]?.role||'attendee';
   const roleColors={host:0xd4a843,cohost:0x5ba8c8,attendee:0x7a9e8e};
-  const roleEmoji={host:'🥇',cohost:'🥈',attendee:'🥉'};
+  const roleEmoji={host:'\uD83E\uDD47',cohost:'\uD83E\uDD48',attendee:'\uD83E\uDD49'};
   const streak=personStreak(key);
-  const lastActive=prof.lastActive?prof.lastActive.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'—';
+  const lastActive=prof.lastActive?prof.lastActive.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'&mdash;';
   const recent=[...prof.eventDetails].reverse().slice(0,5);
   const recentLines=recent.length
-    ? recent.map(ev=>`• **${plainText(ev.evName)}** — ${roleCfg[ev.role]?.label||ev.role}`).join('\n')
+    ? recent.map(ev=>`\u2022 **${plainText(ev.evName)}** \u2014 ${roleCfg[ev.role]?.label||ev.role}`).join('\n')
     : '_No events yet_';
-
   const fields=[
     {name:'Total Score',value:`\`${prof.total}\` pts`,inline:true},
     {name:'Events',value:`\`${prof.eventCount}\` / ${totalEvents}`,inline:true},
@@ -839,14 +757,13 @@ async function sendProfileToWebhook(key){
     {name:'Co-Host',value:`\`${prof.cohost}\``,inline:true},
     {name:'Attendee',value:`\`${prof.attendee}\``,inline:true},
   );
-  if(streak>=2)fields.push({name:'🔥 Best Streak',value:`${streak} events in a row`,inline:true});
+  if(streak>=2)fields.push({name:'\uD83D\uDD25 Best Streak',value:`${streak} events in a row`,inline:true});
   fields.push({name:'Last Active',value:lastActive,inline:true});
   fields.push({name:'Recent Events',value:recentLines,inline:false});
-
   const payload={
     embeds:[{
-      author:{name:'CERU EVENTS · PERSONNEL FILE'},
-      title:`${roleEmoji[lastRole]||'📋'}  ${name}`,
+      author:{name:'CERU EVENTS \u00B7 PERSONNEL FILE'},
+      title:`${roleEmoji[lastRole]||'\uD83D\uDCCB'}  ${name}`,
       description:prof.discordId?`Discord ID: \`${prof.discordId}\``:undefined,
       color:roleColors[lastRole]||0xd4a843,
       fields,
@@ -860,6 +777,7 @@ async function sendProfileToWebhook(key){
     return true;
   }catch(e){console.error('Profile webhook failed',e);return false;}
 }
+
 function updateWebhookPill(){
   const pill=g('webhookPill'),text=g('webhookPillText');
   if(state.webhookUrl){pill.classList.add('live');text.textContent='webhook live';pill.title=`Posting embeds to: ${state.webhookUrl}`;}
@@ -891,7 +809,7 @@ function openWebhookSettingsModal(){
 }
 g('webhookSettingsBtn').addEventListener('click',openWebhookSettingsModal);
 
-/* View tabs — Events vs Personnel, swapped like browser tabs */
+/* View tabs */
 let activeView='events';
 function switchView(view){
   activeView=view;
@@ -902,7 +820,7 @@ function switchView(view){
 }
 g('viewTabs').addEventListener('click',e=>{const btn=e.target.closest('.view-tab');if(!btn)return;switchView(btn.dataset.view);});
 
-/* Personnel roster — standalone people you can add once, then select everywhere */
+/* Personnel roster */
 let personnelQuery='',personnelSort='az';
 function personnelCardHtml(p){
   const key=personnelKey(p);
@@ -958,7 +876,7 @@ function handlePersonnelAction(e){
     const idx=state.personnel.findIndex(p=>personnelKey(p)===key);if(idx===-1)return;
     const removed=state.personnel[idx];
     state.personnel.splice(idx,1);saveEvents();renderPersonnelPage();
-    logAudit('remove',`Removed <strong>${esc(removed.username||removed.discordId||'Unknown')}</strong> from personnel roster`);
+    sendWebhook('remove',`Removed ${removed.username||removed.discordId||'Unknown'} from personnel roster`);
     showToast(`Removed ${removed.username||removed.discordId} from roster`,false,()=>{
       state.personnel.splice(idx,0,removed);saveEvents();renderPersonnelPage();
     });
@@ -975,14 +893,13 @@ function addFromPersonnelForm(){
   if(state.personnel.some(p=>personnelKey(p)===key)){showToast('Already on the roster.',true);return;}
   state.personnel.push({id:uid(),username,discordId,rank});
   saveEvents();renderPersonnelPage();
-  logAudit('add',`Added <strong>${esc(username||discordId)}</strong> to personnel roster${rank?` (${esc(rank)})`:''}`);
+  sendWebhook('add',`Added ${username||discordId} to personnel roster${rank?` (${rank})`:''}`);
   showToast(`${username||discordId} added to roster`);
   g('newPName').value='';g('newPId').value='';g('newPRank').value='';g('newPName').focus();
 }
 g('addPersonnelBtn').addEventListener('click',addFromPersonnelForm);
 ['newPName','newPId','newPRank'].forEach(id=>g(id).addEventListener('keydown',e=>{if(e.key==='Enter')addFromPersonnelForm();}));
 
-/* Edit a personnel record — username, Discord ID, rank */
 function openEditPersonnelModal(key){
   const rec=findPersonnel(key);if(!rec){showToast('Could not find that record.',true);return;}
   openModal(`
@@ -1002,7 +919,7 @@ function openEditPersonnelModal(key){
       const oldLabel=rec.username||rec.discordId||'Unknown';
       rec.username=username;rec.discordId=discordId;rec.rank=rank;
       closeModal();saveEvents();renderPersonnelPage();render();
-      logAudit('edit',`Edited personnel record for <strong>${esc(oldLabel)}</strong>${rank?` — rank set to ${esc(rank)}`:''}`);
+      sendWebhook('edit',`Edited personnel record for ${oldLabel}${rank?` \u2014 rank set to ${rank}`:''}`);
       showToast(`${username||discordId} updated`);
     }
     g('confirmBtn').onclick=commit;
@@ -1026,7 +943,7 @@ function openNewEventModal(){
       const date=g('evDate').value.trim();
       const ev={id:uid(),name,date,createdAt:new Date().toISOString(),host:[],cohost:[],attendee:[]};
       state.events.unshift(ev);closeModal();persist();
-      logAudit('create',`Created event <strong>${esc(name)}</strong>${date?` (${esc(date)})`:''}`);
+      sendWebhook('create',`Created event ${name}${date?` (${date})`:''}`);
     };
     g('evName').addEventListener('keydown',e=>{if(e.key==='Enter')g('confirmBtn').click();});
   });
@@ -1044,7 +961,7 @@ function openAddPersonModal(eventId,role){
     </div>
     <div class="field mono"><label for="pId">Discord ID</label>
       <input id="pId" type="text" placeholder="e.g. 482910374659028992">
-      <div class="field-hint">Right-click user in Discord (Dev Mode on) → Copy User ID. Tip: add people once under Personnel and they'll be selectable here automatically.</div>
+      <div class="field-hint">Right-click user in Discord (Dev Mode on) &rarr; Copy User ID. Tip: add people once under Personnel and they'll be selectable here automatically.</div>
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" id="cancelBtn">Cancel</button>
@@ -1055,13 +972,13 @@ function openAddPersonModal(eventId,role){
     function selectAcItem(p){pName.value=p.username||'';pId.value=p.discordId||'';drop.classList.remove('show');acIdx=-1;}
     pName.addEventListener('input',()=>{
       const q=pName.value.trim();if(!q){drop.classList.remove('show');return;}
-const seen=new Set();
-const matches=existingPeople.filter(p=>{
-  const k=personKey(p);
-  if(!p.username||seen.has(k))return false;
-  seen.add(k);
-  return p.username.toLowerCase().includes(q.toLowerCase());
-}).slice(0,6);
+      const seen=new Set();
+      const matches=existingPeople.filter(p=>{
+        const k=personKey(p);
+        if(!p.username||seen.has(k))return false;
+        seen.add(k);
+        return p.username.toLowerCase().includes(q.toLowerCase());
+      }).slice(0,6);
       if(!matches.length){drop.classList.remove('show');return;}
       const rc={host:'var(--host)',cohost:'var(--cohost)',attendee:'var(--attendee)'};
       drop.innerHTML=matches.map((p,i)=>{
@@ -1084,13 +1001,13 @@ const matches=existingPeople.filter(p=>{
       const ev=state.events.find(e=>e.id===eventId);if(!ev)return;
       ev[role].push({id:uid(),username,discordId});closeModal();persist();
       showToast(`${username||discordId} added as ${roleCfg[role].label}`);
-      logAudit('add',`Added <strong>${esc(username||discordId)}</strong> as ${cfg.label} to <strong>${esc(ev.name)}</strong>`);
+      sendWebhook('add',`Added ${username||discordId} as ${cfg.label} to ${ev.name}`);
     };
     pId.addEventListener('keydown',e=>{if(e.key==='Enter')g('confirmBtn').click();});
   });
 }
 
-/* Delete event (with undo) */
+/* Delete event */
 function confirmDeleteEvent(eventId){
   const ev=state.events.find(e=>e.id===eventId);if(!ev)return;
   openModal(`
@@ -1105,7 +1022,7 @@ function confirmDeleteEvent(eventId){
       const idx=state.events.findIndex(e=>e.id===eventId);
       const removed=state.events[idx];
       state.events=state.events.filter(e=>e.id!==eventId);closeModal();persist();
-      logAudit('delete',`Deleted event <strong>${esc(ev.name)}</strong>`);
+      sendWebhook('delete',`Deleted event ${ev.name}`);
       showToast(`Deleted ${ev.name}`,false,()=>{
         state.events.splice(idx,0,removed);persist();
         showToast('Event restored.');
@@ -1126,7 +1043,7 @@ function duplicateEvent(eventId){
   const idx=state.events.findIndex(e=>e.id===eventId);
   state.events.splice(idx,0,copy);persist();
   showToast(`Duplicated as "${copy.name}"`);
-  logAudit('create',`Duplicated <strong>${esc(ev.name)}</strong> as <strong>${esc(copy.name)}</strong>`);
+  sendWebhook('create',`Duplicated ${ev.name} as ${copy.name}`);
 }
 
 /* Inline edit: event name */
@@ -1139,7 +1056,7 @@ function startEditName(eventId){
   el.replaceWith(input);input.focus();input.select();
   function commit(){
     const val=input.value.trim()||oldName;
-    if(val!==oldName){ev.name=val;persist();logAudit('edit',`Renamed <strong>${esc(oldName)}</strong> to <strong>${esc(val)}</strong>`);}
+    if(val!==oldName){ev.name=val;persist();sendWebhook('edit',`Renamed ${oldName} to ${val}`);}
     else render();
   }
   input.addEventListener('keydown',e=>{if(e.key==='Enter')commit();else if(e.key==='Escape')render();});
@@ -1156,7 +1073,7 @@ function startEditDate(eventId){
   el.replaceWith(input);input.focus();input.select();
   function commit(){
     const val=input.value.trim();
-    if(val!==oldDate){ev.date=val;persist();logAudit('edit',`Changed date of <strong>${esc(ev.name)}</strong> to ${esc(val||'(none)')}`);}
+    if(val!==oldDate){ev.date=val;persist();sendWebhook('edit',`Changed date of ${ev.name} to ${val||'(none)'}`);}
     else render();
   }
   input.addEventListener('keydown',e=>{if(e.key==='Enter')commit();else if(e.key==='Escape')render();});
@@ -1171,7 +1088,7 @@ function openAttendanceModal(eventId){
   const richness=total?Math.round((score/maxScore)*100):0;
   const pctColor=richness>=75?'var(--attendee)':richness>=40?'var(--accent)':'var(--danger)';
   openModal(`
-    <h3><i class="ti ti-chart-pie" style="color:var(--accent)" aria-hidden="true"></i> Attendance — ${esc(ev.name)}</h3>
+    <h3><i class="ti ti-chart-pie" style="color:var(--accent)" aria-hidden="true"></i> Attendance &mdash; ${esc(ev.name)}</h3>
     <div class="att-insight">
       <div class="att-insight-head">Participation richness</div>
       <div class="att-big" style="color:${pctColor}">${richness}%</div>
@@ -1209,7 +1126,7 @@ function openProfileModal(key){
   const roleColor=lastRole==='host'?'var(--host)':lastRole==='cohost'?'var(--cohost)':'var(--attendee)';
   const weeks=activityGraphData(key);
   const maxPts=Math.max(...weeks.map(w=>w.pts),1);
-  const lastActive=prof.lastActive?prof.lastActive.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'—';
+  const lastActive=prof.lastActive?prof.lastActive.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'&mdash;';
   const streak=personStreak(key);
 
   const graphBars=weeks.map((w,i)=>{
@@ -1222,7 +1139,6 @@ function openProfileModal(key){
   }).join('');
   const weekLabels=weeks.map((w,i)=>`<div class="activity-week-label">${i===weeks.length-1?'now':i===0?w.label:''}</div>`).join('');
 
-  // recent events list (last 5)
   const recent=[...prof.eventDetails].reverse().slice(0,5);
   const recentHtml=recent.map(ev=>{
     const rc={host:'var(--host)',cohost:'var(--cohost)',attendee:'var(--attendee)'};
@@ -1257,7 +1173,7 @@ function openProfileModal(key){
       ${prof.attendee?`<div style="flex:1;background:var(--attendee-dim);border:1px solid var(--attendee-dim);border-radius:var(--r-sm);padding:8px;text-align:center;min-width:70px"><div style="font-family:'Share Tech Mono',monospace;font-size:16px;font-weight:600;color:var(--attendee)">${prof.attendee}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-muted);margin-top:2px;text-transform:uppercase;letter-spacing:.06em">Attendee</div></div>`:''}
     </div>
 
-    <div class="profile-section-title">Activity — last 8 weeks</div>
+    <div class="profile-section-title">Activity &mdash; last 8 weeks</div>
     <div class="activity-graph" id="actGraph">${graphBars}</div>
     <div class="activity-week-labels">${weekLabels}</div>
 
@@ -1293,27 +1209,26 @@ function openProfileModal(key){
         }
       });
     }
-    // animate activity bars
     const bars=g('actGraph')?.querySelectorAll('.activity-bar');
     if(bars){bars.forEach(b=>{const h=b.style.height;b.style.height='0';requestAnimationFrame(()=>{b.style.transition='height .5s cubic-bezier(.22,.61,.36,1)';b.style.height=h;});});}
   });
 }
 
-/* Remove person (with undo) */
+/* Remove person */
 function removePerson(eventId,role,personId){
   const ev=state.events.find(e=>e.id===eventId);if(!ev)return;
   const idx=(ev[role]||[]).findIndex(p=>p.id===personId);
   const person=ev[role][idx];
   ev[role]=ev[role].filter(p=>p.id!==personId);persist();
   if(person){
-    logAudit('remove',`Removed <strong>${esc(person.username||person.discordId||'Unknown')}</strong> (${roleCfg[role].label}) from <strong>${esc(ev.name)}</strong>`);
+    sendWebhook('remove',`Removed ${person.username||person.discordId||'Unknown'} (${roleCfg[role].label}) from ${ev.name}`);
     showToast(`Removed ${person.username||person.discordId}`,false,()=>{
       ev[role].splice(idx,0,person);persist();showToast('Restored.');
     });
   }
 }
 
-/* Move person between roles (drag & drop) */
+/* Move person between roles */
 function movePerson(eventId,fromRole,personId,toRole){
   if(fromRole===toRole)return;
   const ev=state.events.find(e=>e.id===eventId);if(!ev)return;
@@ -1321,7 +1236,7 @@ function movePerson(eventId,fromRole,personId,toRole){
   if(idx===-1)return;
   const [person]=ev[fromRole].splice(idx,1);
   ev[toRole].push(person);persist();
-  logAudit('move',`Moved <strong>${esc(person.username||person.discordId||'Unknown')}</strong> from ${roleCfg[fromRole].label} to ${roleCfg[toRole].label} in <strong>${esc(ev.name)}</strong>`);
+  sendWebhook('move',`Moved ${person.username||person.discordId||'Unknown'} from ${roleCfg[fromRole].label} to ${roleCfg[toRole].label} in ${ev.name}`);
   requestAnimationFrame(()=>{
     const pill=document.querySelector(`.person-pill[data-pid="${personId}"][data-role="${toRole}"]`);
     if(pill)pill.classList.add('landed');
@@ -1340,7 +1255,7 @@ function copyRoster(eventId){
   navigator.clipboard.writeText(lines.join('\n')).then(()=>showToast('Roster copied.')).catch(()=>showToast('Copy failed.',true));
 }
 
-/* CSV export of standings */
+/* CSV export */
 function exportLeaderboardCsv(){
   const data=leaderboardData(eventsForPeriod(lbPeriod));
   if(!data.length){showToast('Nothing to export yet.',true);return;}
@@ -1382,15 +1297,13 @@ function updateLbRange(){
   const now=new Date();const thisWk=weekBounds(now);let start,end;
   if(lbPeriod==='thisweek'){start=thisWk.start;end=thisWk.end;}
   else{end=new Date(thisWk.start);end.setDate(end.getDate()-1);start=new Date(end);start.setDate(start.getDate()-6);}
-  rangeEl.textContent=`${fmtShort(start)} – ${fmtShort(end)}`;
+  rangeEl.textContent=`${fmtShort(start)} \u2014 ${fmtShort(end)}`;
 }
 function renderLeaderboard(){
   updateLbRange();
   const list=g('lbList');
-  // FLIP: capture current row positions before re-render
   const prevPositions=new Map();
   list.querySelectorAll('.lb-row[data-key]').forEach(row=>{prevPositions.set(row.dataset.key,row.getBoundingClientRect());});
-
   const evSubset=eventsForPeriod(lbPeriod);const data=leaderboardData(evSubset);
   if(!data.length){list.innerHTML=`<div class="lb-empty"><i class="ti ti-shield-off" aria-hidden="true"></i>${lbPeriod==='total'?'No activity recorded.':'No events in this period.'}</div>`;return;}
   const sortKey=lbMetric==='total'?'total':lbMetric==='events'?'eventCount':'hosting';
@@ -1409,9 +1322,6 @@ function renderLeaderboard(){
       <span class="lb-score" data-score="${e[sortKey]}">${e[sortKey]}</span>
     </div>`;
   }).join('');
-
-  // FLIP: animate rows from their previous position to the new one; skip the CSS mount
-  // animation on rows that already existed, since the FLIP transform takes over
   const newRows=[...list.querySelectorAll('.lb-row[data-key]')];
   let anyAnimated=false;
   newRows.forEach(row=>{
@@ -1429,7 +1339,6 @@ function renderLeaderboard(){
       });
     }
   });
-  // animate score numbers counting up to their value
   newRows.forEach(row=>{
     const scoreEl=row.querySelector('.lb-score');
     if(scoreEl)animateCount(scoreEl,+scoreEl.dataset.score,{duration:anyAnimated?420:550});
@@ -1448,12 +1357,12 @@ function renderStats(){
   const topHost=[...data].sort((a,b)=>b.host-a.host)[0];
   animateCount(g('statEvents'),evSubset.length);
   animateCount(g('statPeople'),seen.size);
-  animateCount(g('statAvgAtt'),avgAtt,{fallback:'—'});
-  if(!avgAtt)g('statAvgAtt').textContent='—';
-  g('statTopHost').textContent=topHost?.host>0?(topHost.username||topHost.discordId||'—').slice(0,8):'—';
+  animateCount(g('statAvgAtt'),avgAtt,{fallback:'&ndash;'});
+  if(!avgAtt)g('statAvgAtt').textContent='&ndash;';
+  g('statTopHost').textContent=topHost?.host>0?(topHost.username||topHost.discordId||'&ndash;').slice(0,8):'&ndash;';
 }
 
-/* Render */
+/* Person pill HTML — username + rank only, no Discord ID */
 function personPillHtml(p,role,eventId){
   const name=p.username||'Unknown';
   const key=personKey(p);
@@ -1471,7 +1380,6 @@ function personPillHtml(p,role,eventId){
     <div class="pill-clickable" onclick="openProfileModal('${esc(key)}')" title="View profile">
       <div class="avatar">${esc(initials(name))}</div>
       <span class="person-name">${esc(name)}</span>
-      ${p.discordId?`<span class="person-id">${esc(p.discordId)}</span>`:''}
       ${rank?`<span class="rank-badge sm">${esc(rank)}</span>`:''}
       ${pct!==null?`<span class="person-pct ${pctClass}" data-pct="${pct}">${pct}%</span>`:''}
     </div>
@@ -1530,7 +1438,6 @@ function eventCardHtml(ev){
   </div>`;
 }
 
-/* Filter + sort applied to the events list before rendering */
 function visibleEvents(){
   let list=[...state.events];
   if(eventFilterQuery){
@@ -1565,10 +1472,10 @@ function render(){
   c.querySelectorAll('.person-pct[data-pct]').forEach(el=>{
     animateCount(el,+el.dataset.pct,{suffix:'%',duration:450});
   });
-  renderLeaderboard();renderStats();renderAudit();updateWebhookPill();
+  renderLeaderboard();renderStats();updateWebhookPill();
 }
 
-/* Drag & drop: move a person between role columns within the same event */
+/* Drag & drop */
 function attachDragHandlers(){
   document.querySelectorAll('.person-pill[draggable="true"]').forEach(pill=>{
     pill.addEventListener('dragstart',e=>{
@@ -1585,13 +1492,13 @@ function attachDragHandlers(){
       e.preventDefault();col.classList.remove('drag-over');
       let data;try{data=JSON.parse(e.dataTransfer.getData('text/plain'));}catch{return;}
       const toEvid=col.dataset.evid,toRole=col.dataset.role;
-      if(data.evid!==toEvid)return; // only allow moves within the same event
+      if(data.evid!==toEvid)return;
       movePerson(toEvid,data.role,data.pid,toRole);
     });
   });
 }
 
-/* Toolbar listeners */
+/* Toolbar */
 g('eventFilter').addEventListener('input',()=>{eventFilterQuery=g('eventFilter').value.trim();render();});
 g('sortSelect').addEventListener('change',()=>{eventSort=g('sortSelect').value;render();});
 
@@ -1605,7 +1512,7 @@ window.duplicateEvent=duplicateEvent;
 window.startEditName=startEditName;
 window.startEditDate=startEditDate;
 
-/* Logo: try the configured image; fall back to the inline SVG mark if it fails to load */
+/* Logo fallback */
 const logoImgEl=g('logoImg');
 if(logoImgEl){
   logoImgEl.addEventListener('error',()=>{
